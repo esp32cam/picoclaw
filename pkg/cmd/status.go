@@ -1,13 +1,14 @@
 // PicoClaw - Ultra-lightweight personal AI agent
 // License: MIT
 
-package main
+package cmd
 
 import (
 	"fmt"
 	"os"
 
 	"github.com/sipeed/picoclaw/pkg/auth"
+	"github.com/sipeed/picoclaw/pkg/version"
 )
 
 func statusCmd() {
@@ -20,8 +21,8 @@ func statusCmd() {
 	configPath := getConfigPath()
 
 	fmt.Printf("%s picoclaw Status\n", logo)
-	fmt.Printf("Version: %s\n", formatVersion())
-	build, _ := formatBuildInfo()
+	fmt.Printf("Version: %s\n", version.FormatVersion())
+	build, _ := version.FormatBuildInfo()
 	if build != "" {
 		fmt.Printf("Build: %s\n", build)
 	}

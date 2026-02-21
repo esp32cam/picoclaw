@@ -1,7 +1,7 @@
 // PicoClaw - Ultra-lightweight personal AI agent
 // License: MIT
 
-package main
+package cmd
 
 import (
 	"encoding/json"
