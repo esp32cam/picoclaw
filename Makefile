@@ -11,7 +11,7 @@ VERSION?=$(shell git describe --tags --always --dirty 2>/dev/null || echo "dev")
 GIT_COMMIT=$(shell git rev-parse --short=8 HEAD 2>/dev/null || echo "dev")
 BUILD_TIME=$(shell date +%FT%T%z)
 GO_VERSION=$(shell $(GO) version | awk '{print $$3}')
-LDFLAGS=-ldflags "-X main.version=$(VERSION) -X main.gitCommit=$(GIT_COMMIT) -X main.buildTime=$(BUILD_TIME) -X main.goVersion=$(GO_VERSION) -s -w"
+LDFLAGS=-ldflags "-X github.com/sipeed/picoclaw/pkg/version.Version=$(VERSION) -X github.com/sipeed/picoclaw/pkg/version.GitCommit=$(GIT_COMMIT) -X github.com/sipeed/picoclaw/pkg/version.BuildTime=$(BUILD_TIME) -X github.com/sipeed/picoclaw/pkg/version.GoVersion=$(GO_VERSION) -s -w"
 
 # Go variables
 GO?=go
@@ -72,6 +72,7 @@ all: build
 generate:
 	@echo "Run generate..."
 	@rm -r ./$(CMD_DIR)/workspace 2>/dev/null || true
+	@rm -r ./pkg/cmd/workspace 2>/dev/null || true
 	@$(GO) generate ./...
 	@echo "Run generate complete"
 

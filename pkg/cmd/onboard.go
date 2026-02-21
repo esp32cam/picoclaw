@@ -1,7 +1,7 @@
 // PicoClaw - Ultra-lightweight personal AI agent
 // License: MIT
 
-package main
+package cmd
 
 import (
 	"embed"
@@ -17,7 +17,7 @@ import (
 //go:embed workspace
 var embeddedFiles embed.FS
 
-func onboard() {
+func onboardCmd() {
 	configPath := getConfigPath()
 
 	if _, err := os.Stat(configPath); err == nil {
@@ -32,6 +32,9 @@ func onboard() {
 	}
 
 	cfg := config.DefaultConfig()
+	// DefaultConfig returns a pointer, so we can modify it directly? No it returns *Config.
+	// We want to save default config.
+
 	if err := config.SaveConfig(configPath, cfg); err != nil {
 		fmt.Printf("Error saving config: %v\n", err)
 		os.Exit(1)
@@ -60,6 +63,8 @@ func copyEmbeddedToTarget(targetDir string) error {
 	}
 
 	// Walk through all files in embed.FS
+	// Note: embeddedFiles.ReadFile("workspace/...") works.
+	// fs.WalkDir walks the embedded filesystem.
 	err := fs.WalkDir(embeddedFiles, "workspace", func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -76,13 +81,14 @@ func copyEmbeddedToTarget(targetDir string) error {
 			return fmt.Errorf("Failed to read embedded file %s: %w", path, err)
 		}
 
-		new_path, err := filepath.Rel("workspace", path)
+		// Calculate relative path from "workspace" root in embed fs
+		relPath, err := filepath.Rel("workspace", path)
 		if err != nil {
 			return fmt.Errorf("Failed to get relative path for %s: %v\n", path, err)
 		}
 
 		// Build target file path
-		targetPath := filepath.Join(targetDir, new_path)
+		targetPath := filepath.Join(targetDir, relPath)
 
 		// Ensure target file's directory exists
 		if err := os.MkdirAll(filepath.Dir(targetPath), 0o755); err != nil {
